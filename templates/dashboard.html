@@ -1,0 +1,397 @@
+{% load django_bootstrap5 %}
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Dashboard{% endblock %}</title>
+    {% bootstrap_css %}
+</head>
+
+<body>
+    <nav class="navbar navbar-expand navbar-lg navbar-md bg-light">
+        <div class="container bg-dark rounded-4 p-3">
+            <a class="navbar-brand mx-2"><strong class="text-light">Crud<span
+                        style="color: cadetblue;">App</span></strong></a>
+        </div>
+    </nav>
+
+
+
+    <section id="studenttable" class="container-fluid d-flex justify-content-center mt-4">
+        <div class="container mt-2">
+            <div class="card shadow">
+                <div class="card-header bg-dark">
+                    <h4 class="card-text text-center text-light">Students Table</h4>
+                    <a class="btn btn-md bg-light text-dark fw-bold" data-bs-toggle="modal"
+                        data-bs-target="#addstudent">Add student</a>
+                </div>
+                <div class="card-body">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Name</th>
+                                <th scope="col">age</th>
+                                <th scope="col">email</th>
+                                <th scope="col">department</th>
+                                <th scope="col"></th>
+                                <th scope="col"></th>
+                            </tr>
+                        </thead>
+                        <tbody id="tablebody">
+
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <!--Add student Modal -->
+    <div class="modal fade" id="addstudent" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1"
+        aria-labelledby="addstudentLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="addstudentLabel">Modal title</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addstudentform" method="post">
+                        {% csrf_token %}
+                        <div class="mb-2">
+                            <label class="form-label">Name</label>
+                            <input class="form-control" id="name" type="text" placeholder="Enter Your name" required>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label">Age</label>
+                            <input class="form-control" id="age" type="text" placeholder="Enter Your age" required>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label">email</label>
+                            <input class="form-control" id="email" type="email" placeholder="Example : abc@gmail.com"
+                                required>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label">Department</label>
+                            <input class="form-control" id="department" placeholder="Enter Your Department" required>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-primary" id="addstudentbtn">Submit</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!--End of modal-->
+
+    <!--Update Modal--->
+    <div class="modal fade" id="editstudent" tabindex="-1">
+
+        <div class="modal-dialog">
+
+            <div class="modal-content">
+
+                <div class="modal-header">
+                    <h5 class="modal-title">Update Student</h5>
+
+                    <button type="button" class="btn-close" data-bs-dismiss="modal">
+                    </button>
+                </div>
+
+                <div class="modal-body">
+
+                    <form id="editstudentform">
+
+                        {% csrf_token %}
+
+                        <!-- Student ID -->
+                        <input type="hidden" id="edit_id">
+
+                        <div class="mb-2">
+                            <label>Name</label>
+
+                            <input type="text" id="edit_name" class="form-control" required>
+                        </div>
+
+                        <div class="mb-2">
+                            <label>Age</label>
+
+                            <input type="text" id="edit_age" class="form-control" required>
+                        </div>
+
+                        <div class="mb-2">
+                            <label>Email</label>
+
+                            <input type="email" id="edit_email" class="form-control" required>
+                        </div>
+
+                        <div class="mb-2">
+                            <label>Department</label>
+
+                            <input type="text" id="edit_department" class="form-control" required>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">
+                            Update Student
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    {% bootstrap_javascript %}
+
+    <!--Sweetalert cdn link-->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    {% if messages %}
+        {% for message in messages %}
+            <script>
+                Swal.fire({
+                title: "{{ message.tags|capfirst }}!",
+                text: "{{ message|escapejs }}",
+                icon: "{{ message.tags }}",
+                confirmButtonText: "OK"
+                });
+            </script>
+        {% endfor %}
+    {% endif %}
+
+    <!--Jquery implementation-->
+    <script src="{% static 'js/jquery.js' %}"></script>
+    <script>
+        $(document).ready(function () {
+            console.log('Jquery is running')
+
+            $('#addstudentbtn').click(function () {
+                $.ajax({
+                    url: "{% url 'addstudent' %}",
+                    type: 'POST',
+                    data: {
+                        'name': $('#name').val(),
+                        'age': $('#age').val(),
+                        'email': $('#email').val(),
+                        'department': $('#department').val(),
+                        csrfmiddlewaretoken: $('input[name=csrfmiddlewaretoken]').val()
+                    },
+                    success: function (response) {
+                        console.log('Student added sucessfully')
+                        console.log(response.data)
+                        window.location.href = "{% url 'dashboard' %}"
+                    },
+                    error: function (xhr) {
+                        console.log('Something went wrong')
+                        console.log("status : ", xhr.status)
+                        console.log('Status type : ', xhr.statustype)
+                        console.log('Response ; ', response.text)
+                    }
+                });
+            });
+
+            $.get("{% url 'getstudents' %}", function (response) {
+                $.each(response.students, function (index, student) {
+                    $('#tablebody').append(`
+                    <tr>
+                        <td class="col">${student.name}</td>
+                        <td class="col">${student.age}</td>
+                        <td class="col">${student.email}</td>
+                        <td class="col">${student.department}</td>
+                        <td class="col"><a class="btn btn-md bg-warning fw-bold edit_student" data-id="${student.id}">Edit</a></td>
+                        <td class="col"><a class="btn btn-md bg-danger fw-bold delete_student" data-id="${student.id}">Delete</a></td>
+                    </tr>
+                    `)
+                })
+            });
+
+            // delete student
+
+            $(document).on('click', '.delete_student', function () {
+
+                let student_id = $(this).data('id');
+
+                $.ajax({
+
+                    url: "{% url 'delete_student' %}",
+
+                    type: "POST",
+
+                    data: {
+                        'id': student_id,
+                        'csrfmiddlewaretoken': $('input[name=csrfmiddlewaretoken]').val()
+                    },
+
+                    success: function (response) {
+
+                        console.log(response.message);
+
+                        // Remove the deleted row
+                        $(`.delete_student[data-id="${student_id}"]`)
+                            .closest('tr')
+                            .remove();
+                        
+                        window.location.href = "{% url 'dashboard' %}"
+
+                    },
+
+                    error: function (xhr) {
+
+                        console.log('Delete failed');
+                        console.log(xhr.status);
+                        console.log(xhr.responseText);
+
+                    }
+
+                });
+
+            });
+
+            // update student
+            $(document).on('click', '.edit_student', function () {
+
+                let student_id = $(this).data('id');
+
+                console.log("Edit Student ID:", student_id);
+
+                $.ajax({
+
+                    url: `/get-student/${student_id}/`,
+
+                    type: 'GET',
+
+                    success: function (response) {
+
+                        console.log(response);
+
+                        $('#edit_id').val(response.id);
+                        $('#edit_name').val(response.name);
+                        $('#edit_age').val(response.age);
+                        $('#edit_email').val(response.email);
+                        $('#edit_department').val(response.department);
+
+                        $('#editstudent').modal('show');
+
+                    },
+
+                    error: function (xhr) {
+
+                        console.log("Unable to get student");
+                        console.log(xhr.status);
+                        console.log(xhr.responseText);
+
+                    }
+
+                });
+
+            });
+
+            $('#editstudentform').submit(function (e) {
+
+                e.preventDefault();
+
+                $.ajax({
+
+                    url: "{% url 'update_student' %}",
+
+                    type: 'POST',
+
+                    data: {
+
+                        'id': $('#edit_id').val(),
+                        'name': $('#edit_name').val(),
+                        'age': $('#edit_age').val(),
+                        'email': $('#edit_email').val(),
+                        'department': $('#edit_department').val(),
+
+                        'csrfmiddlewaretoken': $('input[name=csrfmiddlewaretoken]').val()
+                    },
+
+                    success: function (response) {
+
+                        console.log(response.message);
+
+                        // Close modal
+                        $('#editstudent').modal('hide');
+
+                        // Reload table
+                        loadStudents();
+
+                        window.location.href = "{% url 'dashboard' %}"
+
+                    },
+
+                    error: function (xhr) {
+
+                        console.log("Update failed");
+                        console.log(xhr.status);
+                        console.log(xhr.responseText);
+
+                    }
+
+                });
+
+            });
+
+            function loadStudents() {
+
+                $.get("{% url 'getstudents' %}", function (response) {
+
+                    $('#tablebody').empty();
+
+                    $.each(response.students, function (index, student) {
+
+                        $('#tablebody').append(`
+                <tr>
+
+                    <td>${student.name}</td>
+
+                    <td>${student.age}</td>
+
+                    <td>${student.email}</td>
+
+                    <td>${student.department}</td>
+
+                    <td>
+                        <button
+                            type="button"
+                            class="btn btn-warning edit_student"
+                            data-id="${student.id}">
+                            Edit
+                        </button>
+                    </td>
+
+                    <td>
+                        <button
+                            type="button"
+                            class="btn btn-danger delete_student"
+                            data-id="${student.id}">
+                            Delete
+                        </button>
+                    </td>
+
+                </tr>
+            `);
+
+                    });
+
+                });
+
+            }
+
+
+        });
+    </script>
+</body>
+
+</html>

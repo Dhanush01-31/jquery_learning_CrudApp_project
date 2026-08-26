@@ -1,0 +1,33 @@
+{% load django_bootstrap5 %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{% endblock %}</title>
+    {% bootstrap_css %}
+</head>
+<body>
+
+    <nav class="navbar navbar-lg navbar-expand bg-primary p-2 mb-2">
+        <a class="navbar-brand text-light"><strong>CRUDAPP</strong></a>
+    </nav>
+
+    {% if messages %}
+        {% for msg in messages %}
+            <div class="card">
+                <h6>{{ msg }}</h6>
+            </div>
+        {% endfor %}
+    {% endif %}
+    
+    <!--Dynamic content page inheritance-->
+    {% block content %}
+
+    {% endblock %}
+    <!--End-->
+
+    {% bootstrap_javascript %}
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</body>
+</html>
